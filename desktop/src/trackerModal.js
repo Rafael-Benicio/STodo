@@ -82,7 +82,19 @@ function renderTrackerModalLinks(tracker) {
 }
 
 /**
- * Saves the updated tracker title and episode number from the modal inputs.
+ * Immediately toggles the active/inactive status of the tracker open in the modal.
+ * @example await handleToggleModalInactive();
+ */
+async function handleToggleModalInactive() {
+    if (!activeModalTracker) return;
+    const inactiveInput = document.getElementById('trackerModalInactiveInput');
+    activeModalTracker.isInactive = inactiveInput.checked;
+    activeModalTracker = await window.api.updateTracker(activeModalTracker);
+    await loadTrackers();
+}
+
+/**
+ * Saves the updated tracker title, episode number, and inactive status from modal inputs.
  * @example await handleSaveTrackerDetails();
  */
 async function handleSaveTrackerDetails() {
@@ -95,6 +107,7 @@ async function handleSaveTrackerDetails() {
 
     activeModalTracker.title = title;
     activeModalTracker.currentEpisode = parsedEpisode;
+    activeModalTracker.isInactive = document.getElementById('trackerModalInactiveInput').checked;
     await window.api.updateTracker(activeModalTracker);
     await loadTrackers();
     closeTrackerModal();
@@ -142,6 +155,7 @@ function openTrackerModal(tracker) {
     document.getElementById('trackerModalTitle').innerText = tracker.title;
     document.getElementById('trackerModalTitleInput').value = tracker.title;
     document.getElementById('trackerModalEpisodeInput').value = tracker.currentEpisode;
+    document.getElementById('trackerModalInactiveInput').checked = Boolean(tracker.isInactive);
     document.getElementById('trackerModalLinkUrl').value = '';
     document.getElementById('trackerModalLinkLabel').value = '';
     renderTrackerModalLinks(activeModalTracker);
@@ -158,6 +172,7 @@ function initTrackerModal() {
     const handleEnter = (e) => { if (e.key === 'Enter') handleSaveTrackerDetails(); };
     document.getElementById('trackerModalCloseBtn').onclick = closeTrackerModal;
     document.getElementById('trackerModalSaveBtn').onclick = handleSaveTrackerDetails;
+    document.getElementById('trackerModalInactiveInput').onchange = handleToggleModalInactive;
     document.getElementById('trackerModalTitleInput').onkeypress = handleEnter;
     document.getElementById('trackerModalEpisodeInput').onkeypress = handleEnter;
     document.getElementById('trackerModalAddLinkBtn').onclick = handleAddTrackerModalLink;

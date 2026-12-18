@@ -8,7 +8,42 @@ const TRACKER_UI_CONFIG = {
 };
 
 let allTrackers = [];
+let showInactiveTrackers = false;
 const expandedTrackerIds = new Set();
+
+/**
+ * Updates visibility, active style, and counter text of the topbar inactive toggle.
+ * @param {boolean} isTrackerTab - Whether the tracker tab is currently active.
+ * @example updateTrackerToggleUi(true);
+ */
+function updateTrackerToggleUi(isTrackerTab) {
+    const toggleBtn = document.getElementById('trackerFilterToggle');
+    if (!toggleBtn) return;
+    toggleBtn.style.display = isTrackerTab ? 'inline-block' : 'none';
+    toggleBtn.classList.toggle('tracker-toggle-active', showInactiveTrackers);
+    const activeCount = allTrackers.filter((t) => !t.isInactive).length;
+    const inactiveCount = allTrackers.filter((t) => t.isInactive).length;
+    toggleBtn.innerText = showInactiveTrackers ? `📺 Ativas (${activeCount})` : `💤 Inativas (${inactiveCount})`;
+}
+
+/**
+ * Toggles the tracker list view exclusively between active and inactive items.
+ * @example toggleInactiveTrackersView();
+ */
+function toggleInactiveTrackersView() {
+    showInactiveTrackers = !showInactiveTrackers;
+    renderTrackers();
+}
+
+/**
+ * Binds click listener to the topbar tracker active/inactive filter toggle.
+ * @example initTrackerToggle();
+ */
+function initTrackerToggle() {
+    const toggleBtn = document.getElementById('trackerFilterToggle');
+    if (!toggleBtn) return;
+    toggleBtn.onclick = toggleInactiveTrackersView;
+}
 
 /**
  * Loads all episode trackers from the database and refreshes view if active.
@@ -205,17 +240,20 @@ function createTrackerElement(tracker) {
 }
 
 /**
- * Renders all episode tracker entries into the tracker list container.
+ * Renders active or inactive episode tracker entries exclusively according to the topbar toggle.
  * @example renderTrackers();
  */
 function renderTrackers() {
     const list = document.getElementById('trackerList');
+    updateTrackerToggleUi(currentTab === UI_CONFIG.TABS.TRACKER);
     list.innerHTML = '';
-    if (allTrackers.length === 0) {
-        list.innerHTML = '<li class="empty-state">Nenhuma série cadastrada. Adicione uma acima!</li>';
+    const filtered = allTrackers.filter((t) => Boolean(t.isInactive) === showInactiveTrackers);
+    if (filtered.length === 0) {
+        const msg = showInactiveTrackers ? 'Nenhuma série inativa cadastrada.' : 'Nenhuma série ativa cadastrada. Adicione uma acima!';
+        list.innerHTML = `<li class="empty-state">${msg}</li>`;
         return;
     }
-    allTrackers.forEach((tracker) => list.appendChild(createTrackerElement(tracker)));
+    filtered.forEach((tracker) => list.appendChild(createTrackerElement(tracker)));
 }
 
 /**
@@ -225,12 +263,15 @@ function renderTrackers() {
 async function handleAddTracker() {
     const titleInput = document.getElementById('trackerTitleInput');
     const episodeInput = document.getElementById('trackerEpisodeInput');
+    const inactiveInput = document.getElementById('trackerInactiveInput');
     const title = titleInput.value.trim();
     if (!title) return;
 
     const episode = Math.max(TRACKER_UI_CONFIG.MIN_EPISODE, parseInt(episodeInput.value, 10) || 0);
-    await window.api.addTracker({ title, currentEpisode: episode, links: [] });
+    const isInactive = inactiveInput ? inactiveInput.checked : false;
+    await window.api.addTracker({ title, currentEpisode: episode, links: [], isInactive });
     titleInput.value = '';
     episodeInput.value = TRACKER_UI_CONFIG.MIN_EPISODE;
+    if (inactiveInput) inactiveInput.checked = false;
     await loadTrackers();
 }

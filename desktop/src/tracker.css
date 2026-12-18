@@ -256,3 +256,38 @@ body.dark-mode .tracker-link-anchor {
 .tracker-link-anchor:hover {
     text-decoration: underline;
 }
+
+.sort-dropdown.tracker-toggle-active {
+    background: #ffffff;
+    color: var(--primary-color);
+    border-color: #ffffff;
+}
+
+.tracker-inactive-create-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+    padding: 0 6px;
+}
+
+.tracker-inactive-create-label input,
+.tracker-modal-checkbox-label input {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+
+.tracker-modal-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--text-color);
+    cursor: pointer;
+    user-select: none;
+}

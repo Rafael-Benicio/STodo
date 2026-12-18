@@ -59,8 +59,10 @@ db.serialize(() => {
         links TEXT DEFAULT '[]',
         position INTEGER DEFAULT 0,
         created_at INTEGER,
-        updated_at INTEGER
+        updated_at INTEGER,
+        is_inactive INTEGER DEFAULT 0
     )`);
+    db.run(`ALTER TABLE ${DB_CONFIG.TABLE_TRACKERS} ADD COLUMN is_inactive INTEGER DEFAULT 0`, () => {});
 });
 
 /**

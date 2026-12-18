@@ -332,6 +332,7 @@ function updateTabContainers(tabName) {
     trackerInputSection.style.display = isTracker ? 'flex' : 'none';
     trackerListSection.style.display = isTracker ? 'block' : 'none';
     sortActionsSelect.style.display = isTasksTab ? 'inline-block' : 'none';
+    updateTrackerToggleUi(isTracker);
 }
 
 /**
@@ -483,6 +484,7 @@ async function initializeApp() {
     initializeTheme();
     initTaskModal();
     initTrackerModal();
+    initTrackerToggle();
     await loadPriorities();
     await loadTasks();
     await loadTrackers();

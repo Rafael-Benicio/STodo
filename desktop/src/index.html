@@ -20,6 +20,7 @@
                         <option value="checks">📊 Ordenar por Checks</option>
                         <option value="color">🎨 Agrupar por Cor</option>
                     </select>
+                    <button type="button" id="trackerFilterToggle" class="sort-dropdown" style="display: none;" title="Alternar entre séries ativas e inativas">💤 Ver Inativas</button>
                     <button id="themeToggle" title="Toggle Dark Mode">🌙</button>
                 </div>
             </div>
@@ -53,6 +54,10 @@
             <section class="tracker-input" id="trackerInputSection" style="display: none;">
                 <input type="text" id="trackerTitleInput" placeholder="Nome da série ou mídia...">
                 <input type="number" id="trackerEpisodeInput" value="0" min="0" title="Episódio inicial">
+                <label class="tracker-inactive-create-label" title="Adicionar como inativa (assistir depois)">
+                    <input type="checkbox" id="trackerInactiveInput">
+                    <span>Inativa</span>
+                </label>
                 <button id="addTrackerBtn">Adicionar</button>
             </section>
 
@@ -116,6 +121,13 @@
                         <input type="number" id="trackerModalEpisodeInput" class="tracker-modal-input" min="0">
                         <button type="button" id="trackerModalSaveBtn" class="tracker-modal-action-btn">Salvar</button>
                     </div>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">💤 Série Inativa:</span>
+                    <label class="tracker-modal-checkbox-label">
+                        <input type="checkbox" id="trackerModalInactiveInput">
+                        <span>Ocultar na lista principal (assistir depois)</span>
+                    </label>
                 </div>
                 <div class="modal-row tracker-modal-column">
                     <span class="modal-label">🔗 Links Associados:</span>

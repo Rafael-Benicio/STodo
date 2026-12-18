@@ -38,7 +38,8 @@ function mapRowToTracker(row) {
         links: parseLinksJson(row.links),
         position: row.position || TRACKER_DB_CONFIG.DEFAULT_POSITION,
         createdAt: row.created_at,
-        updatedAt: row.updated_at
+        updatedAt: row.updated_at,
+        isInactive: row.is_inactive === 1
     };
 }
 
@@ -85,8 +86,8 @@ const TrackerRepository = {
      */
     insert: (tracker) => {
         const sql = `INSERT INTO ${TRACKER_DB_CONFIG.TABLE_NAME} 
-            (id, title, current_episode, links, position, created_at, updated_at) 
-            VALUES (?, ?, ?, ?, ?, ?, ?)`;
+            (id, title, current_episode, links, position, created_at, updated_at, is_inactive) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
         const params = [
             tracker.id || crypto.randomUUID(),
             tracker.title,
@@ -94,7 +95,8 @@ const TrackerRepository = {
             JSON.stringify(tracker.links || []),
             tracker.position ?? TRACKER_DB_CONFIG.DEFAULT_POSITION,
             tracker.createdAt || Date.now(),
-            tracker.updatedAt || Date.now()
+            tracker.updatedAt || Date.now(),
+            tracker.isInactive ? 1 : 0
         ];
         return new Promise((resolve, reject) => {
             db.run(sql, params, (err) => (err ? reject(err) : resolve()));
@@ -109,7 +111,7 @@ const TrackerRepository = {
      */
     update: (tracker) => {
         const sql = `UPDATE ${TRACKER_DB_CONFIG.TABLE_NAME} 
-            SET title = ?, current_episode = ?, links = ?, position = ?, updated_at = ? 
+            SET title = ?, current_episode = ?, links = ?, position = ?, updated_at = ?, is_inactive = ? 
             WHERE id = ?`;
         const params = [
             tracker.title,
@@ -117,6 +119,7 @@ const TrackerRepository = {
             JSON.stringify(tracker.links || []),
             tracker.position ?? TRACKER_DB_CONFIG.DEFAULT_POSITION,
             tracker.updatedAt || Date.now(),
+            tracker.isInactive ? 1 : 0,
             tracker.id
         ];
         return new Promise((resolve, reject) => {

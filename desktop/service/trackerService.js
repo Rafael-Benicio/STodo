@@ -88,6 +88,7 @@ const TrackerService = {
             title,
             currentEpisode: normalizeEpisodeNumber(tracker.currentEpisode),
             links: normalizeLinksList(tracker.links),
+            isInactive: Boolean(tracker.isInactive),
             position: maxPos + 1,
             createdAt: Date.now(),
             updatedAt: Date.now()
@@ -111,6 +112,7 @@ const TrackerService = {
             title,
             currentEpisode: normalizeEpisodeNumber(tracker.currentEpisode),
             links: normalizeLinksList(tracker.links),
+            isInactive: Boolean(tracker.isInactive),
             updatedAt: Date.now()
         };
         await TrackerRepository.update(sanitized);

@@ -3,6 +3,7 @@ const path = require('path');
 const TaskService = require('./service/taskService');
 const PriorityService = require('./service/priorityService');
 const TrackerService = require('./service/trackerService');
+const ExternalLinkService = require('./service/externalLinkService');
 const logger = require('./logger');
 
 const APP_CONFIG = {
@@ -173,7 +174,10 @@ function registerTrackerIpcHandlers() {
     ipcMain.handle('delete-tracker', async (event, id) => await TrackerService.deleteTracker(id));
     ipcMain.handle('open-external-link', async (event, rawUrl) => {
         const validUrl = TrackerService.validateExternalUrl(rawUrl);
-        await shell.openExternal(validUrl);
+        const handledByFlatpakChromium = await ExternalLinkService.openInFlatpakChromium(validUrl);
+        if (!handledByFlatpakChromium) {
+            await shell.openExternal(validUrl);
+        }
     });
 }
 
